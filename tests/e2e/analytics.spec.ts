@@ -42,7 +42,14 @@ test('accepting loads one tag, queues consent before GA4 config, and can be with
   await expect(page.locator('script[data-portfolio-ga4]')).toHaveCount(1);
   await expect.poll(() => googleRequests.length).toBe(1);
 
-  const commands = await page.evaluate(() => window.dataLayer ?? []);
+  const { shapes, commands } = await page.evaluate(() => {
+    const queue = window.dataLayer ?? [];
+    return {
+      shapes: queue.map((entry) => Object.prototype.toString.call(entry)),
+      commands: queue.map((entry) => Array.from(entry)),
+    };
+  });
+  expect(shapes).toEqual(Array(4).fill('[object Arguments]'));
   expect(commands.map((command) => command[0])).toEqual(['consent', 'consent', 'js', 'config']);
   expect(commands[0][1]).toBe('default');
   expect(commands[1][1]).toBe('update');

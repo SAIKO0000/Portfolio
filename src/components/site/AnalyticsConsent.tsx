@@ -13,7 +13,7 @@ type GoogleCommand = [string, ...unknown[]];
 
 declare global {
   interface Window {
-    dataLayer?: GoogleCommand[];
+    dataLayer?: IArguments[];
     gtag?: (...args: GoogleCommand) => void;
   }
 }
@@ -106,7 +106,10 @@ function loadAnalytics() {
 
   (window as unknown as Record<string, unknown>)[DISABLE_KEY] = false;
   window.dataLayer = window.dataLayer ?? [];
-  window.gtag = (...args) => { window.dataLayer?.push(args); };
+  window.gtag = function () {
+    // eslint-disable-next-line prefer-rest-params -- Google's tag expects the native Arguments object.
+    window.dataLayer?.push(arguments);
+  };
 
   // Basic consent mode: the tag is not requested until after the visitor opts in.
   window.gtag('consent', 'default', {
